@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" role="img" aria-labelledby="title desc">
+  <title id="title">Blouse design placeholder</title>
+  <desc id="desc">A simple decorative illustration of a blouse on a warm neutral background.</desc>
+  <rect width="800" height="1000" fill="#eee4dc"/>
+  <circle cx="400" cy="420" r="278" fill="#f6f0ea"/>
+  <circle cx="400" cy="420" r="230" fill="none" stroke="#d9c7b9" stroke-width="2" stroke-dasharray="3 12"/>
+  <path d="M313 259 205 321l-79 186 119 57 51-87-22 299h252l-22-299 51 87 119-57-79-186-108-62-87 101z" fill="#ad6b63" stroke="#774943" stroke-width="9" stroke-linejoin="round"/>
+  <path d="m313 259 87 101 87-101M313 259l-39 95 126 6 126-6-39-95M223 361l94 56m260-56-94 56M274 477l-19 299m271-299 19 299" fill="none" stroke="#e7c9b6" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M374 373h52v82h-52z" fill="#f0d9c4" stroke="#774943" stroke-width="6"/>
+  <g fill="#e8c9a7"><circle cx="400" cy="480" r="8"/><circle cx="400" cy="518" r="8"/><circle cx="400" cy="556" r="8"/></g>
+  <path d="M205 322 126 507l119 57 51-87m299-155 79 185-119 57-51-87" fill="none" stroke="#e7c9b6" stroke-width="6"/>
+  <text x="400" y="866" text-anchor="middle" fill="#765b53" font-family="Arial, sans-serif" font-size="23" letter-spacing="5">DESIGN PREVIEW</text>
+  <text x="400" y="906" text-anchor="middle" fill="#927b72" font-family="Arial, sans-serif" font-size="15" letter-spacing="2">YOUR BLOUSE PHOTO GOES HERE</text>
+</svg>
