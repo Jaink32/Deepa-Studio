@@ -28,6 +28,16 @@ const translations: Record<Language, Record<string, string[]>> = {
     ".filters .filter": ["सभी डिज़ाइन", "त्योहार", "क्लासिक", "मॉडर्न"],
     ".card-info p": ["त्योहार · ज़री का काम", "क्लासिक · हाथ की कढ़ाई", "मॉडर्न · खास आस्तीन"],
     ".all-designs": ["अपने कस्टम डिज़ाइन पर बात करें <span>↗</span>"],
+    ".reviews .eyebrow": ["दीपा स्टूडियो से"],
+    ".reviews h2": ["आपकी पसंद,<br /><em>हमारी प्रेरणा।</em>"],
+    ".reviews-intro": ["हमारे Instagram पर डिज़ाइन देखें और अपनी सिलाई की कहानी साझा करें।"],
+    ".social-story-card:nth-child(1) strong": ["हाथों की कारीगरी"],
+    ".social-story-card:nth-child(1) > span:last-child": ["हर सिलाई में बारीकी"],
+    ".social-story-card:nth-child(2) strong": ["आपका खास दिन"],
+    ".social-story-card:nth-child(2) > span:last-child": ["आपकी पसंद के रंग और अंदाज़"],
+    ".social-story-card:nth-child(3) strong": ["आपके लिए खास"],
+    ".social-story-card:nth-child(3) > span:last-child": ["फिटिंग जो आप पर जँचे"],
+    ".instagram-showcase-link": ["Instagram पर हमसे जुड़ें <span>↗</span>"],
     ".story-tag": ["✿ &nbsp; हर धागे में प्यार"],
     ".story-copy .eyebrow": ["नमस्ते, हम दीपा हैं"],
     ".story h2": ["कपड़े से बढ़कर,<br />एक <em>अहसास।</em>"],
@@ -63,6 +73,16 @@ const translations: Record<Language, Record<string, string[]>> = {
     ".filters .filter": ["All designs", "Festive", "Classic", "Modern"],
     ".card-info p": ["Festive · Zari work", "Classic · Hand embroidery", "Modern · Statement sleeves"],
     ".all-designs": ["Let’s discuss your custom design <span>↗</span>"],
+    ".reviews .eyebrow": ["A LITTLE DEEPA STUDIO"],
+    ".reviews h2": ["Your style,<br /><em>our inspiration.</em>"],
+    ".reviews-intro": ["Explore designs on Instagram and share your stitching story with us."],
+    ".social-story-card:nth-child(1) strong": ["Hand-finished details"],
+    ".social-story-card:nth-child(1) > span:last-child": ["Thoughtful work in every stitch"],
+    ".social-story-card:nth-child(2) strong": ["Made for your day"],
+    ".social-story-card:nth-child(2) > span:last-child": ["Your colors, your style"],
+    ".social-story-card:nth-child(3) strong": ["Made just for you"],
+    ".social-story-card:nth-child(3) > span:last-child": ["A fit that feels like yours"],
+    ".instagram-showcase-link": ["Find us on Instagram <span>↗</span>"],
     ".story-tag": ["✿ &nbsp; Love in every thread"],
     ".story-copy .eyebrow": ["HELLO, WE ARE DEEPA"],
     ".story h2": ["More than fabric,<br />a <em>feeling.</em>"],
@@ -98,6 +118,16 @@ const translations: Record<Language, Record<string, string[]>> = {
     ".filters .filter": ["Sabhi designs", "Festive", "Classic", "Modern"],
     ".card-info p": ["Festive · Zari work", "Classic · Hand embroidery", "Modern · Statement sleeves"],
     ".all-designs": ["Apne custom design par baat karein <span>↗</span>"],
+    ".reviews .eyebrow": ["DEEPA STUDIO KI JHALAK"],
+    ".reviews h2": ["Aapki pasand,<br /><em>hamari inspiration.</em>"],
+    ".reviews-intro": ["Instagram par designs dekhein aur apni stitching story hamare saath share karein."],
+    ".social-story-card:nth-child(1) strong": ["Hand-finished details"],
+    ".social-story-card:nth-child(1) > span:last-child": ["Har stitch mein pyaar se kiya kaam"],
+    ".social-story-card:nth-child(2) strong": ["Aapka special day"],
+    ".social-story-card:nth-child(2) > span:last-child": ["Aapke colors, aapka style"],
+    ".social-story-card:nth-child(3) strong": ["Aapke liye custom-made"],
+    ".social-story-card:nth-child(3) > span:last-child": ["Perfect fitting, aapke andaaz mein"],
+    ".instagram-showcase-link": ["Instagram par humse judein <span>↗</span>"],
     ".story-tag": ["✿ &nbsp; Har dhaage mein pyaar"],
     ".story-copy .eyebrow": ["NAMASTE, HUM DEEPA HAIN"],
     ".story h2": ["Kapde se zyada,<br />ek <em>ehsaas.</em>"],
@@ -342,16 +372,16 @@ function setSubmissionBusy(form: HTMLFormElement, button: HTMLButtonElement, bus
   else button.innerHTML = translations[currentLanguage][".contact .button"][1] ?? "Send details on WhatsApp <span>↗</span>";
 }
 
-function createWhatsAppUrl(payload: EnquiryPayload, hasPhoto: boolean): string {
+function createWhatsAppUrl(payload: EnquiryPayload, hasPhoto: boolean, enquiryId: string): string {
   const { name, phone, occasion, eventDate, details } = payload;
   const formattedEventDate = eventDate
     ? new Intl.DateTimeFormat(currentLanguage === "hi" ? "hi-IN" : "en-IN", { day: "numeric", month: "long", year: "numeric" }).format(new Date(`${eventDate}T00:00:00`))
     : "";
   const lines = currentLanguage === "hi"
-    ? ["नमस्ते Deepa Studio, मैंने वेबसाइट पर ब्लाउज़ की enquiry भेजी है।", `नाम: ${name}`, `फ़ोन: ${phone}`, `अवसर: ${occasionLabels.hi[occasion]}`, ...(formattedEventDate ? [`कार्यक्रम की तारीख: ${formattedEventDate}`] : []), ...(details ? [`डिज़ाइन/फिटिंग: ${details}`] : []), ...(hasPhoto ? ["मैंने enquiry के साथ रेफ़रेंस फ़ोटो भी भेजी है।"] : [])]
+    ? ["नमस्ते Deepa Studio, मैंने वेबसाइट पर ब्लाउज़ की enquiry भेजी है।", `Enquiry ID: ${enquiryId}`, `नाम: ${name}`, `फ़ोन: ${phone}`, `अवसर: ${occasionLabels.hi[occasion]}`, ...(formattedEventDate ? [`कार्यक्रम की तारीख: ${formattedEventDate}`] : []), ...(details ? [`डिज़ाइन/फिटिंग: ${details}`] : []), ...(hasPhoto ? ["मैंने enquiry के साथ रेफ़रेंस फ़ोटो भी भेजी है।"] : [])]
     : currentLanguage === "en"
-      ? ["Hello Deepa Studio, I just submitted a blouse enquiry on your website.", `Name: ${name}`, `Phone: ${phone}`, `Occasion: ${occasionLabels.en[occasion]}`, ...(formattedEventDate ? [`Event date: ${formattedEventDate}`] : []), ...(details ? [`Design/fitting: ${details}`] : []), ...(hasPhoto ? ["I included a reference photo with my enquiry."] : [])]
-      : ["Namaste Deepa Studio, maine website par blouse enquiry bheji hai.", `Naam: ${name}`, `Phone: ${phone}`, `Mauka: ${occasionLabels.hinglish[occasion]}`, ...(formattedEventDate ? [`Function/event date: ${formattedEventDate}`] : []), ...(details ? [`Design/fitting: ${details}`] : []), ...(hasPhoto ? ["Maine enquiry ke saath reference photo bhi bheji hai."] : [])];
+      ? ["Hello Deepa Studio, I just submitted a blouse enquiry on your website.", `Enquiry ID: ${enquiryId}`, `Name: ${name}`, `Phone: ${phone}`, `Occasion: ${occasionLabels.en[occasion]}`, ...(formattedEventDate ? [`Event date: ${formattedEventDate}`] : []), ...(details ? [`Design/fitting: ${details}`] : []), ...(hasPhoto ? ["I included a reference photo with my enquiry."] : [])]
+      : ["Namaste Deepa Studio, maine website par blouse enquiry bheji hai.", `Enquiry ID: ${enquiryId}`, `Naam: ${name}`, `Phone: ${phone}`, `Mauka: ${occasionLabels.hinglish[occasion]}`, ...(formattedEventDate ? [`Function/event date: ${formattedEventDate}`] : []), ...(details ? [`Design/fitting: ${details}`] : []), ...(hasPhoto ? ["Maine enquiry ke saath reference photo bhi bheji hai."] : [])];
   return `https://wa.me/919927214243?text=${encodeURIComponent(lines.join("\n"))}`;
 }
 
@@ -372,7 +402,7 @@ async function acceptSubmission(form: HTMLFormElement, button: HTMLButtonElement
     }
     if (!result.success || !result.enquiryId) throw new Error("statusUnavailable");
 
-    const whatsappUrl = createWhatsAppUrl(submission.payload, Boolean(submission.payload.photoBase64));
+    const whatsappUrl = createWhatsAppUrl(submission.payload, Boolean(submission.payload.photoBase64), result.enquiryId);
     form.reset();
     setSuccessfulEnquiryMessage(result.enquiryId);
     openWhatsApp(whatsappUrl, submission.whatsappWindow);
@@ -394,18 +424,30 @@ function showFormMessage(key: FormMessageKey | null): void {
   if (status) status.textContent = key ? formFeedback[currentLanguage][key] : "";
 }
 
-function photoToBase64(file: File): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => {
-      const result = typeof reader.result === "string" ? reader.result : "";
-      const comma = result.indexOf(",");
-      if (comma < 0) reject(new Error("Unable to read image"));
-      else resolve(result.slice(comma + 1));
-    };
-    reader.onerror = () => reject(new Error("Unable to read image"));
-    reader.readAsDataURL(file);
-  });
+async function photoToBase64(file: File): Promise<{ base64: string; mimeType: string }> {
+  try {
+    const bitmap = await createImageBitmap(file);
+    const maxDimension = 1800;
+    const scale = Math.min(1, maxDimension / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+    canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+    const context = canvas.getContext("2d");
+    if (!context) throw new Error("Unable to read image");
+    context.fillStyle = "#ffffff";
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    bitmap.close();
+    const blob = await new Promise<Blob>((resolve, reject) => canvas.toBlob(value => value ? resolve(value) : reject(new Error("Unable to read image")), "image/jpeg", 0.82));
+    if (blob.size > 5 * 1024 * 1024) throw new Error("invalidPhoto");
+    const dataUrl = await new Promise<string>((resolve, reject) => { const reader = new FileReader(); reader.onload = () => typeof reader.result === "string" ? resolve(reader.result) : reject(new Error("Unable to read image")); reader.onerror = () => reject(new Error("Unable to read image")); reader.readAsDataURL(blob); });
+    const comma = dataUrl.indexOf(",");
+    if (comma < 0) throw new Error("Unable to read image");
+    return { base64: dataUrl.slice(comma + 1), mimeType: "image/jpeg" };
+  } catch (error) {
+    if (error instanceof Error && error.message === "invalidPhoto") throw error;
+    throw new Error("Unable to read image");
+  }
 }
 
 let currentLanguage: Language = "hinglish";
@@ -495,6 +537,12 @@ try { savedLanguage = localStorage.getItem("saanjh-language-preference"); } catc
 const initialLanguage: Language = savedLanguage === "en" || savedLanguage === "hi" || savedLanguage === "hinglish" ? savedLanguage : "hinglish";
 languageSelect!.value = initialLanguage;
 setLanguage(initialLanguage);
+
+type HomeDesign={designId:string;title:string;category:string;featured:boolean;variants:{style:string;images:{url:string}[]}[]};
+type CatalogWindow=Window&{DeepaStudioCatalogCallbacks?:Record<string,(data:{success:boolean;featured?:HomeDesign[]})=>void>};
+function startFeaturedCarousel(track:HTMLElement){const move=(direction:number)=>{const step=Math.max(track.clientWidth*.8,280),end=track.scrollWidth-track.clientWidth;if(direction>0&&track.scrollLeft>=end-8)track.scrollTo({left:0,behavior:"smooth"});else if(direction<0&&track.scrollLeft<=8)track.scrollTo({left:end,behavior:"smooth"});else track.scrollBy({left:step*direction,behavior:"smooth"})};document.querySelector<HTMLButtonElement>(".carousel-prev")?.addEventListener("click",()=>move(-1));document.querySelector<HTMLButtonElement>(".carousel-next")?.addEventListener("click",()=>move(1));let timer=window.setInterval(()=>move(1),5000);track.addEventListener("pointerenter",()=>clearInterval(timer));track.addEventListener("pointerleave",()=>{clearInterval(timer);timer=window.setInterval(()=>move(1),5000)});track.addEventListener("touchstart",()=>clearInterval(timer),{passive:true});track.addEventListener("touchend",()=>{clearInterval(timer);timer=window.setInterval(()=>move(1),5000)},{passive:true})}
+function loadFeaturedDesigns(){const track=document.querySelector<HTMLElement>("#featured-designs");if(!track)return;startFeaturedCarousel(track);const w=window as CatalogWindow;w.DeepaStudioCatalogCallbacks??={};const key=`cb_${crypto.randomUUID().replace(/-/g,"")}`;w.DeepaStudioCatalogCallbacks[key]=(result)=>{delete w.DeepaStudioCatalogCallbacks?.[key];const designs=result.success?(result.featured||[]):[];if(!designs.length)return;track.replaceChildren();designs.forEach((d,index)=>{const card=document.createElement("article");card.className="design-card";const link=document.createElement("a");link.className="design-photo";link.href=`design.html?id=${encodeURIComponent(d.designId)}`;const img=document.createElement("img");img.src=d.variants.flatMap(v=>v.images).find(i=>i.url)?.url||"assets/hero-placeholder.svg";img.alt=d.title;img.loading="lazy";const no=document.createElement("span");no.className="card-number";no.textContent=String(index+1).padStart(2,"0");const arrow=document.createElement("span");arrow.className="card-arrow";arrow.textContent="↗";link.append(img,no,arrow);const info=document.createElement("div");info.className="card-info";const text=document.createElement("div"),title=document.createElement("h3"),description=document.createElement("p");title.textContent=d.title;description.textContent=`${d.category} · ${d.variants[0]?.style||"Custom design"}`;text.append(title,description);info.append(text);card.append(link,info);track.append(card)});track.scrollLeft=0};const callback=`DeepaStudioCatalogCallbacks.${key}`,script=document.createElement("script");script.src=`${appsScriptUrl}?action=publicDesigns&callback=${encodeURIComponent(callback)}&t=${Date.now()}`;script.onerror=()=>delete w.DeepaStudioCatalogCallbacks?.[key];document.head.append(script);window.setTimeout(()=>{script.remove();delete w.DeepaStudioCatalogCallbacks?.[key]},12000)}
+loadFeaturedDesigns();
 
 filterButtons.forEach((button) => {
   button.addEventListener("click", () => {
@@ -590,7 +638,7 @@ contactForm?.addEventListener("submit", async (event) => {
   const typeByExtension: Record<string, string> = { jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", webp: "image/webp" };
   const extensionType = photoFile ? typeByExtension[photoFile.name.split(".").pop()?.toLowerCase() ?? ""] ?? "" : "";
   const photoType = photoFile?.type.toLowerCase() || extensionType;
-  if (photoFile && (photoFile.size > maxPhotoBytes || !allowedPhotoTypes.has(photoType) || (photoFile.type && photoFile.type.toLowerCase() !== photoType))) {
+  if (photoFile && (photoFile.size > 20 * 1024 * 1024 || !allowedPhotoTypes.has(photoType) || (photoFile.type && photoFile.type.toLowerCase() !== photoType))) {
     showFormMessage("invalidPhoto");
     photoInput.focus();
     return;
@@ -602,12 +650,12 @@ contactForm?.addEventListener("submit", async (event) => {
   showFormMessage("sending");
   const whatsappWindow = window.open("about:blank", "_blank");
   try {
-    const photoBase64 = photoFile ? await photoToBase64(photoFile) : "";
-    const payload: EnquiryPayload = { name, phone, occasion, eventDate, details, photoBase64, photoType };
+    const compressedPhoto = photoFile ? await photoToBase64(photoFile) : { base64: "", mimeType: "" };
+    const payload: EnquiryPayload = { name, phone, occasion, eventDate, details, photoBase64: compressedPhoto.base64, photoType: photoFile ? compressedPhoto.mimeType : photoType };
     await acceptSubmission(formElement, submitButton, { payload, whatsappWindow });
   } catch (error) {
     if (whatsappWindow && !whatsappWindow.closed) whatsappWindow.close();
-    showFormMessage(error instanceof Error && error.message === "Unable to read image" ? "photoReadError" : "statusUnavailable");
+    showFormMessage(error instanceof Error && error.message === "Unable to read image" ? "photoReadError" : error instanceof Error && error.message === "invalidPhoto" ? "invalidPhoto" : "statusUnavailable");
     pendingSubmission = null;
     setSubmissionBusy(formElement, submitButton, false);
   }
@@ -653,3 +701,6 @@ if (pageLoader) {
   window.setTimeout(hideLoader, delay);
   window.setTimeout(hideLoader, 5000);
 }
+
+const selectedDesignForContact=sessionStorage.getItem("deepa-selected-design");if(selectedDesignForContact){const field=document.querySelector<HTMLTextAreaElement>("#contact-form [name=details]");if(field)field.value=`I would like to order/customise this design: ${selectedDesignForContact}`;sessionStorage.removeItem("deepa-selected-design")}
+

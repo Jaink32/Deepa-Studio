@@ -66,6 +66,12 @@ const context = {
 vm.createContext(context);
 vm.runInContext(fs.readFileSync("Code.gs", "utf8"), context, { filename: "Code.gs" });
 
+// Drive image links are normalized to an embeddable thumbnail endpoint used by <img>.
+assert.equal(context.productImageUrl("https://drive.google.com/file/d/FILE_ID_123/view?usp=sharing"), "https://drive.google.com/thumbnail?id=FILE_ID_123&sz=w1200");
+assert.equal(context.productImageUrl("https://drive.google.com/uc?export=view&id=FILE_ID_456"), "https://drive.google.com/thumbnail?id=FILE_ID_456&sz=w1200");
+assert.equal(context.productImageUrl("https://lh3.googleusercontent.com/d/FILE_ID_789=w1200"), "https://drive.google.com/thumbnail?id=FILE_ID_789&sz=w1200");
+assert.equal(context.productImageUrl("https://example.com/blouse.webp"), "https://example.com/blouse.webp", "non-Drive HTTPS image URLs remain unchanged");
+
 let tokenIndex = 1;
 function requestToken() { return String(tokenIndex++).padStart(32, "0"); }
 function submit(values) {

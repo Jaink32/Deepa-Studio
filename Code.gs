@@ -200,6 +200,10 @@ function handleAdminPost(data) {
     else if (action === "adminCreate") result = adminCreate(data);
     else if (action === "adminEdit") result = adminEdit(data);
     else if (action === "adminDelete") result = adminDelete(data);
+    else if (action === "adminDesignList") result = adminDesignList(data);
+    else if (action === "adminDesignCreate") result = adminDesignCreate(data);
+    else if (action === "adminDesignEdit") result = adminDesignEdit(data);
+    else if (action === "adminDesignDelete") result = adminDesignDelete(data);
     else throw new Error("Unknown admin action.");
     cacheEnquiryResult(requestToken, result);
     return jsonResponse(result);
@@ -209,6 +213,20 @@ function handleAdminPost(data) {
     return jsonResponse(result);
   }
 }
+
+const DESIGN_SHEET_NAME = "Designs";
+const DESIGN_PHOTO_FOLDER_NAME = "Deepa Studio Product Photos";
+const DESIGN_HEADERS = ["Design ID", "Created At", "Title", "Category", "Description Bullets", "Featured", "Active", "Variants"];
+function getDesignSheet(){const ss=SpreadsheetApp.getActiveSpreadsheet();let sh=ss.getSheetByName(DESIGN_SHEET_NAME);if(!sh)sh=ss.insertSheet(DESIGN_SHEET_NAME);if(sh.getLastRow()===0)sh.appendRow(DESIGN_HEADERS);return sh}
+function getProductPhotoFolder(){const it=DriveApp.getFoldersByName(DESIGN_PHOTO_FOLDER_NAME);return it.hasNext()?it.next():DriveApp.createFolder(DESIGN_PHOTO_FOLDER_NAME)}
+function validateDesign(data){const title=String(data.title||"").trim(),category=String(data.category||"").trim(),description=Array.isArray(data.bullets)?data.bullets.map(v=>String(v||"").trim()).filter(Boolean):[];if(!title||title.length>120)throw new Error("Design title is required (max 120 characters).");if(!category||category.length>80)throw new Error("Design category is required (max 80 characters).");if(description.length>20||description.some(v=>v.length>500))throw new Error("Design bullet details are invalid.");if(!Array.isArray(data.variants)||data.variants.length<1||data.variants.length>20)throw new Error("Add 1 to 20 color/style variants.");const variants=data.variants.map(v=>{const color=String(v.color||"").trim(),style=String(v.style||"").trim();let images=Array.isArray(v.images)?v.images:[];if(!color||!style||images.length>8)throw new Error("Each variant needs a color, style, and up to 8 images.");images=images.map(image=>{if(image.photoBase64){const url=uploadProductPhoto(image.photoBase64,image.photoType);return {url:url,fileId:url.match(/[?&]id=([^&]+)/)?.[1]||""}}const url=String(image.url||"").trim();if(!/^https:\/\//i.test(url))throw new Error("Variant image URL must use HTTPS.");return {url:url,fileId:String(image.fileId||"")}});if(!images.length)throw new Error("Each variant needs at least one image.");return {color:color,style:style,images:images}});return {title:title,category:category,bullets:description,featured:data.featured===true,active:data.active!==false,variants:variants}}
+function productImageUrl(url){const value=String(url||"").trim();const match=value.match(/\/d\/([A-Za-z0-9_-]+)/)||value.match(/[?&]id=([A-Za-z0-9_-]+)/);return match?"https://drive.google.com/thumbnail?id="+match[1]+"&sz=w1200":value}
+function uploadProductPhoto(base64,type){const name="PRODUCT-"+Date.now()+"-"+Utilities.getUuid().replace(/-/g,"");const url=uploadEnquiryPhoto(base64,type,name);const id=url.match(/\/d\/([^/]+)/)?.[1]||url.match(/[?&]id=([^&]+)/)?.[1];if(!id)throw new Error("Could not resolve uploaded product image.");const file=DriveApp.getFileById(id);file.moveTo(getProductPhotoFolder());file.setSharing(DriveApp.Access.ANYONE_WITH_LINK,DriveApp.Permission.VIEW);return "https://drive.google.com/thumbnail?id="+id+"&sz=w1200"}
+function adminDesignList(data){requireAdminSession(data.adminToken);const sh=getDesignSheet(),last=sh.getLastRow();const designs=last<2?[]:sh.getRange(2,1,last-1,8).getValues().map(r=>({designId:String(r[0]),createdAt:r[1] instanceof Date?r[1].toISOString():String(r[1]||""),title:String(r[2]||""),category:String(r[3]||""),bullets:JSON.parse(String(r[4]||"[]")),featured:r[5]===true||String(r[5]).toLowerCase()==="true",active:r[6]===true||String(r[6]).toLowerCase()==="true",variants:JSON.parse(String(r[7]||"[]")).map(v=>({...v,images:(v.images||[]).map(i=>({...i,url:productImageUrl(i.url)}))}))}));return {success:true,designs:designs}}
+function adminDesignCreate(data){requireAdminSession(data.adminToken);const lock=LockService.getScriptLock();lock.waitLock(10000);try{const d=validateDesign(data),id="DSN-"+Utilities.getUuid().replace(/-/g,"").slice(0,16).toUpperCase(),sh=getDesignSheet();sh.appendRow([id,new Date(),d.title,d.category,JSON.stringify(d.bullets),d.featured,d.active,JSON.stringify(d.variants)]);return {success:true,designId:id}}finally{lock.releaseLock()}}
+function adminDesignEdit(data){requireAdminSession(data.adminToken);const id=String(data.designId||"");if(!/^DSN-[A-F0-9]{16}$/i.test(id))throw new Error("Invalid design ID.");const lock=LockService.getScriptLock();lock.waitLock(10000);try{const sh=getDesignSheet(),last=sh.getLastRow(),ids=last<2?[]:sh.getRange(2,1,last-1,1).getDisplayValues().flat(),index=ids.indexOf(id);if(index<0)throw new Error("Design not found.");const d=validateDesign(data);sh.getRange(index+2,3,1,6).setValues([[d.title,d.category,JSON.stringify(d.bullets),d.featured,d.active,JSON.stringify(d.variants)]]);return {success:true,designId:id}}finally{lock.releaseLock()}}
+function adminDesignDelete(data){requireAdminSession(data.adminToken);const id=String(data.designId||"");if(!/^DSN-[A-F0-9]{16}$/i.test(id))throw new Error("Invalid design ID.");const lock=LockService.getScriptLock();lock.waitLock(10000);try{const sh=getDesignSheet(),last=sh.getLastRow(),ids=last<2?[]:sh.getRange(2,1,last-1,1).getDisplayValues().flat(),index=ids.indexOf(id);if(index<0)throw new Error("Design not found.");const row=sh.getRange(index+2,1,1,8).getValues()[0],variants=JSON.parse(String(row[7]||"[]"));variants.forEach(v=>(v.images||[]).forEach(image=>{if(image.fileId)try{DriveApp.getFileById(image.fileId).setTrashed(true)}catch(e){}}));sh.deleteRow(index+2);return {success:true,designId:id}}finally{lock.releaseLock()}}
+function getPublicDesigns(){const sh=getDesignSheet(),last=sh.getLastRow();if(last<2)return {success:true,designs:[],featured:[]};const designs=sh.getRange(2,1,last-1,8).getValues().filter(r=>r[6]===true||String(r[6]).toLowerCase()==="true").map(r=>({designId:String(r[0]),title:String(r[2]||""),category:String(r[3]||""),bullets:JSON.parse(String(r[4]||"[]")),featured:r[5]===true||String(r[5]).toLowerCase()==="true",active:true,variants:JSON.parse(String(r[7]||"[]")).map(v=>({...v,images:(v.images||[]).map(i=>({...i,url:productImageUrl(i.url)}))}))}));return {success:true,designs:designs,featured:designs.filter(d=>d.featured)}}
 
 function adminLogin(data) {
   const password = String(data.password || "");
@@ -409,6 +427,12 @@ function configureDeepaStudioAdminPassword() {
 /** JSONP status bridge for browsers that cannot read the no-cors POST body. */
 function doGet(e) {
   const params = e && e.parameter ? e.parameter : {};
+  if (String(params.action || "") === "publicDesigns") {
+    const callback = String(params.callback || "");
+    if (!/^DeepaStudioCatalogCallbacks\.cb_[a-f0-9]{16,64}$/i.test(callback)) return ContentService.createTextOutput("/* invalid callback */").setMimeType(ContentService.MimeType.JAVASCRIPT);
+    const result = getPublicDesigns();
+    return ContentService.createTextOutput(callback + "(" + JSON.stringify(result) + ");").setMimeType(ContentService.MimeType.JAVASCRIPT);
+  }
   const requestToken = String(params.requestToken || "");
   const callback = String(params.callback || "");
   const callbackMatch = callback.match(/^DeepaStudioEnquiryCallbacks\.cb_([a-f0-9]{32})$/i);

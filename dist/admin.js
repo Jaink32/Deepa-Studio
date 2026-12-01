@@ -180,3 +180,67 @@ if (sessionStorage.getItem(tokenKey)) {
     document.querySelector("#crm-shell").hidden = false;
     void load();
 }
+let studioDesigns = [];
+const designDialog = document.querySelector("#design-dialog"), designForm = document.querySelector("#design-form"), designList = document.querySelector("#design-list");
+async function loadDesigns() { const box = document.querySelector("#design-feedback"); box.textContent = "Loading designs…"; try {
+    const r = await api("adminDesignList", { adminToken: sessionStorage.getItem(tokenKey) });
+    if (!r.success)
+        throw Error(r.message || "Could not load designs");
+    studioDesigns = r.designs || [];
+    box.textContent = `${studioDesigns.length} designs`;
+    renderDesigns();
+}
+catch (e) {
+    box.textContent = String(e);
+} }
+function renderDesigns() { designList.replaceChildren(); studioDesigns.forEach(d => { const card = document.createElement("article"); card.className = "design-card"; card.innerHTML = `<small>${d.category} · ${d.active ? "Active" : "Hidden"} · ${d.featured ? "Featured" : "Not featured"}</small><h3></h3><p>${d.bullets.map(x => `• ${x}`).join("<br>")}</p>`; card.querySelector("h3").textContent = d.title; const imageRow = document.createElement("div"); imageRow.className = "design-images"; d.variants.forEach(v => { const line = document.createElement("p"); line.className = "design-variant-label"; line.textContent = `${v.color} · ${v.style}`; card.append(line); v.images.forEach(i => { if (i.url) {
+    const img = document.createElement("img");
+    img.src = i.url;
+    img.alt = `${v.color} ${v.style}`;
+    img.loading = "lazy";
+    imageRow.append(img);
+} }); }); if (imageRow.childElementCount)
+    card.append(imageRow); const actions = document.createElement("div"); actions.className = "design-actions"; const edit = document.createElement("button"); edit.textContent = "Edit"; edit.onclick = () => openDesignForm(d); const del = document.createElement("button"); del.textContent = "Delete"; del.onclick = async () => { if (!confirm(`Delete ${d.title} and its product photos?`))
+    return; const r = await api("adminDesignDelete", { adminToken: sessionStorage.getItem(tokenKey), designId: d.designId }); if (!r.success)
+    alert(r.message || "Delete failed");
+else
+    await loadDesigns(); }; actions.append(edit, del); card.append(actions); designList.append(card); }); }
+function addVariant(v) { const box = document.createElement("fieldset"); box.className = "variant-form"; box.innerHTML = '<label>Color<input data-color required></label><label>Style / Work<input data-style required></label><label>Variant images<input data-images type="file" accept="image/jpeg,image/png,image/webp" multiple></label><div class="design-images"></div><button type="button" class="remove-variant refresh">Remove variant</button>'; box.querySelector("[data-color]").value = v?.color || ""; box.querySelector("[data-style]").value = v?.style || ""; const files = box.querySelector("[data-images]"); const thumbs = box.querySelector(".design-images"); v?.images.forEach(i => { if (i.url) {
+    const im = document.createElement("img");
+    im.src = i.url;
+    im.alt = "Variant image";
+    thumbs.append(im);
+} }); files.onchange = () => { thumbs.replaceChildren(); Array.from(files.files || []).forEach(f => { if (f.size > 5 * 1024 * 1024 || !/^image\/(jpeg|png|webp)$/.test(f.type)) {
+    alert("Use JPEG, PNG or WebP images under 5 MB.");
+    files.value = "";
+    thumbs.replaceChildren();
+    return;
+} const im = document.createElement("img"); im.src = URL.createObjectURL(f); im.alt = f.name; thumbs.append(im); }); }; box.querySelector(".remove-variant").addEventListener("click", () => box.remove()); (document.querySelector("#variant-forms")).append(box); }
+function openDesignForm(d) { designForm.reset(); designForm.elements.namedItem("designId").value = d?.designId || ""; designForm.elements.namedItem("title").value = d?.title || ""; designForm.elements.namedItem("category").value = d?.category || ""; designForm.elements.namedItem("bullets").value = d?.bullets.join("\n") || ""; designForm.elements.namedItem("featured").checked = d?.featured || false; designForm.elements.namedItem("active").checked = d?.active ?? true; document.querySelector("#variant-forms").replaceChildren(); (d?.variants || []).forEach(v => addVariant(v)); if (!d)
+    addVariant(); document.querySelector("#design-dialog-title").textContent = d ? "Edit Design" : "Add Design"; designDialog.showModal(); }
+async function fileData(f) { return new Promise((resolve, reject) => { const r = new FileReader(); r.onload = () => { const s = String(r.result || ""); resolve(s.slice(s.indexOf(",") + 1)); }; r.onerror = () => reject(Error("Could not read image")); r.readAsDataURL(f); }); }
+document.querySelector("#nav-enquiries").addEventListener("click", (e) => { e.preventDefault(); document.querySelector("#enquiries").hidden = false; document.querySelector("#designs").hidden = true; void load(); });
+document.querySelector("#nav-designs").addEventListener("click", (e) => { e.preventDefault(); document.querySelector("#enquiries").hidden = true; document.querySelector("#designs").hidden = false; void loadDesigns(); });
+document.querySelector("#design-new").addEventListener("click", () => openDesignForm());
+document.querySelector("#design-refresh").addEventListener("click", () => void loadDesigns());
+document.querySelector("#add-variant").addEventListener("click", () => addVariant());
+document.querySelector("#design-close").addEventListener("click", () => designDialog.close());
+document.querySelector("#design-cancel").addEventListener("click", () => designDialog.close());
+designForm.addEventListener("submit", async (e) => { e.preventDefault(); const fb = document.querySelector("#design-form-feedback"); const data = new FormData(designForm); const variants = []; for (const box of Array.from(document.querySelectorAll(".variant-form"))) {
+    const images = [];
+    for (const file of Array.from(box.querySelector("[data-images]").files || []))
+        images.push({ photoBase64: await fileData(file), photoType: file.type });
+    const prior = studioDesigns.find(d => d.designId === String(data.get("designId")));
+    const color = box.querySelector("[data-color]").value.trim(), style = box.querySelector("[data-style]").value.trim();
+    const old = prior?.variants.find(v => v.color === color && v.style === style);
+    variants.push({ color, style, images: images.length ? images : (old?.images || []) });
+} const payload = { adminToken: sessionStorage.getItem(tokenKey), designId: String(data.get("designId") || ""), title: String(data.get("title") || ""), category: String(data.get("category") || ""), bullets: String(data.get("bullets") || "").split("\n").map(x => x.trim()).filter(Boolean), featured: designForm.elements.namedItem("featured").checked, active: designForm.elements.namedItem("active").checked, variants }; try {
+    const r = await api(payload.designId ? "adminDesignEdit" : "adminDesignCreate", payload);
+    if (!r.success)
+        throw Error(r.message || "Could not save design");
+    designDialog.close();
+    await loadDesigns();
+}
+catch (err) {
+    fb.textContent = String(err);
+} });

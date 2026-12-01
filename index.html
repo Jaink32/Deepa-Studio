@@ -5,6 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#fbf7f2" />
     <meta name="description" content="Deepa Studio — khoobsurat, custom-stitched blouse designs." />
+    <meta property="og:title" content="Deepa Studio — Blouse Designs" />
+    <meta property="og:description" content="Discover thoughtfully stitched blouse designs and create a look made for you." />
+    <meta property="og:type" content="website" />
+    <link rel="icon" type="image/svg+xml" href="assets/deepa-favicon.svg" />
     <title>Deepa Studio — Blouse Designs</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -49,16 +53,26 @@
 
       <section class="designs section-pad" id="designs">
         <div class="section-heading"><div><p class="eyebrow">THE STUDIO EDIT</p><h2>Har mauke ka<br /><em>apna design.</em></h2></div><p class="section-intro">Kuch pasand aaye? Isse inspiration bana kar aapke liye kuch khaas silte hain.</p></div>
-        <div class="filters" role="group" aria-label="Design category filter"><button class="filter active" data-filter="all">Sabhi designs</button><button class="filter" data-filter="festive">Festive</button><button class="filter" data-filter="classic">Classic</button><button class="filter" data-filter="modern">Modern</button></div>
-        <div class="design-grid">
-          <article class="design-card" data-category="festive"><a class="design-photo" href="#contact"><img src="assets/hero-placeholder.svg" alt="Blouse design placeholder" /><span class="card-number">01</span><span class="card-arrow">↗</span></a><div class="card-info"><div><h3>Gulabi Noor</h3><p>Festive · Zari work</p></div><span>✿</span></div></article>
-          <article class="design-card" data-category="classic"><a class="design-photo" href="#contact"><img src="assets/hero-placeholder.svg" alt="Blouse design placeholder" /><span class="card-number">02</span><span class="card-arrow">↗</span></a><div class="card-info"><div><h3>Riwaayat</h3><p>Classic · Hand embroidery</p></div><span>✿</span></div></article>
-          <article class="design-card" data-category="modern"><a class="design-photo" href="#contact"><img src="assets/hero-placeholder.svg" alt="Blouse design placeholder" /><span class="card-number">03</span><span class="card-arrow">↗</span></a><div class="card-info"><div><h3>Chaand Baali</h3><p>Modern · Statement sleeves</p></div><span>✿</span></div></article>
+        <div class="featured-carousel" aria-label="Featured blouse designs">
+          <button class="carousel-arrow carousel-prev" type="button" aria-label="Previous designs">‹</button>
+          <div class="design-grid" id="featured-designs" aria-live="polite"><article class="design-card" data-fallback="true"><a class="design-photo" href="design.html?id=Gulabi-Noor"><img src="assets/hero-placeholder.svg" alt="Gulabi Noor blouse design"/><span class="card-number">01</span><span class="card-arrow">↗</span></a><div class="card-info"><div><h3>Gulabi Noor</h3><p>Festive · Zari work</p></div><span>✿</span></div></article><article class="design-card" data-fallback="true"><a class="design-photo" href="design.html?id=Riwaayat"><img src="assets/hero-placeholder.svg" alt="Riwaayat blouse design"/><span class="card-number">02</span><span class="card-arrow">↗</span></a><div class="card-info"><div><h3>Riwaayat</h3><p>Classic · Hand embroidery</p></div><span>✿</span></div></article><article class="design-card" data-fallback="true"><a class="design-photo" href="design.html?id=Chaand-Baali"><img src="assets/hero-placeholder.svg" alt="Chaand Baali blouse design"/><span class="card-number">03</span><span class="card-arrow">↗</span></a><div class="card-info"><div><h3>Chaand Baali</h3><p>Modern · Statement sleeves</p></div><span>✿</span></div></article></div>
+          <button class="carousel-arrow carousel-next" type="button" aria-label="Next designs">›</button>
         </div>
-        <a class="all-designs" href="#contact">Apna custom design discuss karein <span>↗</span></a>
+        <a class="all-designs" href="#contact">Let’s discuss your custom design <span>↗</span></a>
+        <a class="more-designs-button" href="designs.html">More Blouse Designs <span>↗</span></a>
       </section>
 
       <section class="story" id="about"><div class="story-image"><img src="https://images.unsplash.com/photo-1452860606245-08befc0ff44b?auto=format&fit=crop&w=1000&q=85" alt="A craftsperson working on a handmade creation" /><span class="story-tag">✿ &nbsp; Har dhaage mein pyaar</span></div><div class="story-copy"><p class="eyebrow">NAMASTE, HUM DEEPA HAIN</p><h2>Kapde se zyada,<br />ek <em>ehsaas.</em></h2><p>Har blouse ki apni ek kahani hoti hai. Hum sunte hain aapki pasand, samajhte hain aapka mauka, aur phir pyaar se banate hain aapka perfect design.</p><p>Shaadi ho, tyohar ho ya bas khud ke liye kuch khoobsurat — har silai aapke naam.</p><a class="text-link" href="#contact">Apni kahani batayein <span>↗</span></a></div></section>
+
+      <section class="reviews section-pad" id="community">
+        <div class="section-heading"><div><p class="eyebrow">DEEPA STUDIO KI JHALAK</p><h2>Aapki pasand,<br /><em>hamari inspiration.</em></h2></div><p class="reviews-intro">Instagram par designs dekhein aur apni stitching story hamare saath share karein.</p></div>
+        <div class="social-story-grid">
+          <article class="social-story-card"><span class="social-story-icon">✿</span><strong>Hand-finished details</strong><span>Har stitch mein pyaar se kiya kaam</span></article>
+          <article class="social-story-card"><span class="social-story-icon">✳</span><strong>Aapka special day</strong><span>Aapke colors, aapka style</span></article>
+          <article class="social-story-card"><span class="social-story-icon">♡</span><strong>Aapke liye custom-made</strong><span>Perfect fitting, aapke andaaz mein</span></article>
+        </div>
+        <a class="instagram-showcase-link" href="https://www.instagram.com/deepajain45/" target="_blank" rel="noopener noreferrer">Instagram par humse judein <span>↗</span></a>
+      </section>
 
       <section class="contact section-pad" id="contact">
         <p class="eyebrow">LET'S CREATE SOMETHING BEAUTIFUL</p>
