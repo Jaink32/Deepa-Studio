@@ -19,6 +19,12 @@ const script = document.createElement("script");
 script.src = `${endpoint}?action=publicDesigns&callback=${encodeURIComponent(`DeepaStudioCatalogCallbacks.${key}`)}&t=${Date.now()}`;
 script.onerror = () => { status.textContent = language.t("loadError"); hideLoader(); };
 document.head.append(script);
+window.setTimeout(() => { if (win.DeepaStudioCatalogCallbacks?.[key]) {
+    delete win.DeepaStudioCatalogCallbacks[key];
+    script.remove();
+    status.textContent = language.t("loadError");
+    hideLoader();
+} }, 12000);
 function renderImages() { if (!design)
     return; const v = design.variants[variant], main = document.querySelector("#main-image"), full = document.querySelector("#full-image"), thumbs = document.querySelector("#thumbnails"); const imgs = v?.images || []; if (!imgs.length) {
     status.hidden = false;
